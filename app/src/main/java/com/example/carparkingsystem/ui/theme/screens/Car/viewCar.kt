@@ -54,8 +54,9 @@ fun CarListScreen(navController: NavController,cars: List<CarModel>) {
     val carViewModel: CarViewModel = viewModel()
     val cars = carViewModel.cars
     val context = LocalContext.current
+
     LaunchedEffect(Unit) {
-        carViewModel.fetchCars(context)
+        carViewModel.fetchCar(context)
     }
 
     LazyColumn(
@@ -68,7 +69,9 @@ fun CarListScreen(navController: NavController,cars: List<CarModel>) {
         items(cars) { car ->
             CarCard(
                 car = car,
-                onDelete = { },
+                onDelete = {carId ->
+                    carViewModel.deleteCar(carId, context)
+                },
                 navController = navController
             )
         }

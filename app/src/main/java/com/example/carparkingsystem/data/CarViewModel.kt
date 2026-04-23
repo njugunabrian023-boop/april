@@ -11,6 +11,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.NavController
 import com.example.carparkingsystem.models.CarModel
 import com.example.carparkingsystem.navigation.ROUTE_DASHBOARD
+import com.example.carparkingsystem.navigation.ROUTE_VIEW_CAR
 import com.google.firebase.database.FirebaseDatabase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -29,7 +30,7 @@ class CarViewModel:ViewModel() {
     val uploadPreset = "photos_folder"
 
     fun uploadCar(imageUri: Uri?,plateNumber:String,vehicleType:String,driverName:String,phoneNumber:String,
-                  color:String,entryTime:String,
+                  color:String,entryDateTime:String,
                       context: Context,navController: NavController){
 
         viewModelScope.launch (Dispatchers.IO){
@@ -43,7 +44,7 @@ class CarViewModel:ViewModel() {
                     "driverName" to driverName,
                     "phoneNumber" to phoneNumber,
                     "color" to color,
-                    "entryTime" to System.currentTimeMillis(),
+                    "entryDateTime" to System.currentTimeMillis(),
 
                     "imageUrl" to imageUrl
                 )
@@ -79,7 +80,7 @@ class CarViewModel:ViewModel() {
     }
     private val _cars = mutableStateListOf<CarModel>()
     val cars: List<CarModel> get() = _cars
-    fun fetchCars(context: Context){
+    fun fetchCar(context: Context){
         val ref = FirebaseDatabase.getInstance().getReference("Cars")
         ref.get().addOnSuccessListener {
             snapshot ->
@@ -101,6 +102,58 @@ class CarViewModel:ViewModel() {
 
 
 
+    fun updateCar(
+        carId : String,
+        plateNumber: String,
+        vehicleType: String,
+        driverName: String,
+        phoneNumber: String,
+        color: String,
+        entryDateTime: String,
+        imageUri: Uri?,
+        context: Context,
+        navController: NavController
+    ){
+        viewModelScope.launch (Dispatchers.IO){
+            try {
+                val imageUrl = imageUri?.let { uploadToCloudinary(context,it) }
+                val updateCar = mapOf(
+                    "id" to carId,
+                    "plateNumber" to plateNumber,
+                    "vehicleType" to vehicleType,
+                    "color" to color,
+                    "entryDateTime" to entryDateTime,
+                    "user_selected_time" to entryDateTime,
+                    "driverName" to driverName,
+                    "phoneNumber" to phoneNumber,
+                    "imageUrl" to imageUrl
+                )
+                val ref = FirebaseDatabase.getInstance()
+                    .getReference("Cars")
+                    .child(carId)
+                ref.setValue(updateCar).await()
+                fetchCar(context)
+                withContext(Dispatchers.Main){
+                    Toast.makeText(context,"Car Updated Successfully!!", Toast.LENGTH_LONG).show()
+                    navController.navigate(ROUTE_VIEW_CAR)
+                }
+            } catch (e: Exception){
+                withContext(Dispatchers.Main){
+                    Toast.makeText(context, "Car Update Failed!!", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
+
+    fun deleteCar(carId: String, context: Context){
+        val ref = FirebaseDatabase.getInstance().getReference("Cars").child(carId)
+        ref.removeValue().addOnSuccessListener {
+            _cars.removeAll { it.id == carId }
+        }.addOnFailureListener {
+            Toast.makeText(context,"Car not deleted",Toast.LENGTH_LONG).show()}
+    }
 
 
 }
+
+

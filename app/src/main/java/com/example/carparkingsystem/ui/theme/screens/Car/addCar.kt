@@ -230,8 +230,31 @@ fun AddCarScreen(
     }
 }
 
+
+
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 fun AddCarScreenPreview() {
     AddCarScreen(rememberNavController())
+}
+
+fun showDateTimePicker(context: android.content.Context, onDateTimeSelected: (String) -> Unit) {
+    val calendar = java.util.Calendar.getInstance()
+    android.app.DatePickerDialog(
+        context,
+        { _, year, month, day ->
+            android.app.TimePickerDialog(
+                context,
+                { _, hour, minute ->
+                    onDateTimeSelected("$day/${month + 1}/$year $hour:$minute")
+                },
+                calendar.get(java.util.Calendar.HOUR_OF_DAY),
+                calendar.get(java.util.Calendar.MINUTE),
+                true
+            ).show()
+        },
+        calendar.get(java.util.Calendar.YEAR),
+        calendar.get(java.util.Calendar.MONTH),
+        calendar.get(java.util.Calendar.DAY_OF_MONTH)
+    ).show()
 }

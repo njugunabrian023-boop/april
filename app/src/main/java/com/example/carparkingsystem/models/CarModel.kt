@@ -8,4 +8,6 @@ data class CarModel(
     var phoneNumber: String?=null,
     var imageUrl: String?=null,
     var color: String?=null,
+    var entryDateTime: String?=null,
+
 )
